@@ -4,6 +4,12 @@
   "sourceRoot": "apps/siivio-auth/src",
   "projectType": "application",
   "targets": {
+    "build": {
+      "dependsOn": ["generate-prisma", "^build"]
+    },
+    "test": {
+      "dependsOn": ["generate-prisma"]
+    },
     "prune-lockfile": {
       "dependsOn": ["build"],
       "cache": true,
@@ -48,6 +54,20 @@
       },
       "readyWhen": {
         "signal": true
+      }
+    },
+    "generate-prisma": {
+      "command": "prisma generate",
+      "options": {
+        "cwd": "{projectRoot}",
+        "input": ["prisma/schema.prisma"]
+      },
+      "cache": true
+    },
+    "migrate-prisma": {
+      "command": "prisma migrate dev",
+      "options": {
+        "cwd": "{projectRoot}"
       }
     }
   },

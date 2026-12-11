@@ -1,0 +1,46 @@
+generator client {
+    provider = "prisma-client"
+    output = "../src/generated/prisma"
+    moduleFormat = "cjs"
+}
+
+datasource db {
+    provider = "postgresql"
+}
+
+model User {
+    id Int @default(autoincrement()) @id
+    orgId String @db.Uuid
+    organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+    email String @unique
+    fullName String?
+    passwordHash String?
+    role Role
+    isFirstLogin Boolean @default(true)
+    isActive Boolean @default(true)
+    supervisorId Int?
+    supervisor User? @relation("UserSupervisor", fields: [supervisorId], references: [id], onDelete: SetNull)
+    phone String?
+    preferredLocale String?
+    annualLeaveDays Int?
+    joiningDate String?
+    hourlyRate Float?
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    users User[] @relation("UserSupervisor")
+}
+model Organization {
+    id String @default(uuid()) @id @db.Uuid
+    name String
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+    users User[]
+}
+
+enum Role {
+    ADMIN
+    SUPERVISOR
+    HR
+    CLEANER
+}
